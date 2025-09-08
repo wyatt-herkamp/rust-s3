@@ -12,7 +12,7 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 use time::OffsetDateTime;
 use url::Url;
-
+pub const DEFAULT_STS_ENDPOINT: &str = "https://sts.amazonaws.com/";
 /// AWS access credentials: access key, secret key, and optional token.
 ///
 /// # Example
@@ -202,8 +202,10 @@ impl Credentials {
     pub fn from_sts_env(session_name: &str) -> Result<Credentials, CredentialsError> {
         let role_arn = env::var("AWS_ROLE_ARN")?;
         let web_identity_token_file = env::var("AWS_WEB_IDENTITY_TOKEN_FILE")?;
+        let sts_endpoint =
+            env::var("AWS_STS_ENDPOINT").unwrap_or_else(|_| DEFAULT_STS_ENDPOINT.to_string());
         let web_identity_token = std::fs::read_to_string(web_identity_token_file)?;
-        Credentials::from_sts(&role_arn, session_name, &web_identity_token)
+        Credentials::from_sts(&role_arn, session_name, &web_identity_token, &sts_endpoint)
     }
 
     #[cfg(feature = "http-credentials")]
@@ -211,9 +213,10 @@ impl Credentials {
         role_arn: &str,
         session_name: &str,
         web_identity_token: &str,
+        sts_endpoint: &str,
     ) -> Result<Credentials, CredentialsError> {
         let url = Url::parse_with_params(
-            "https://sts.amazonaws.com/",
+            sts_endpoint,
             &[
                 ("Action", "AssumeRoleWithWebIdentity"),
                 ("RoleSessionName", session_name),

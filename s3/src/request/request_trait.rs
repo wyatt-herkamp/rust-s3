@@ -146,7 +146,7 @@ pub trait Request {
     async fn response_header(&self) -> Result<(Self::HeaderMap, u16), S3Error>;
     fn datetime(&self) -> OffsetDateTime;
     fn bucket(&self) -> Bucket;
-    fn command(&self) -> Command;
+    fn command(&self) -> Command<'_>;
     fn path(&self) -> String;
 
     async fn signing_key(&self) -> Result<Vec<u8>, S3Error> {

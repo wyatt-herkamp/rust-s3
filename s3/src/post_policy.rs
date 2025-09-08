@@ -58,7 +58,7 @@ impl<'a> PostPolicy<'a> {
 
     /// Build a finalized post policy with credentials
     #[maybe_async::maybe_async]
-    async fn build(&self, now: &OffsetDateTime, bucket: &Bucket) -> Result<PostPolicy, S3Error> {
+    async fn build(&self, now: &OffsetDateTime, bucket: &Bucket) -> Result<PostPolicy<'_>, S3Error> {
         let access_key = bucket.access_key().await?.ok_or(S3Error::Credentials(
             CredentialsError::ConfigMissingAccessKeyId,
         ))?;
